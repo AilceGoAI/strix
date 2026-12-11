@@ -58,7 +58,7 @@ def test_document_reports_surfaces_and_outcomes() -> None:
 
     assert doc["summary"]["surfaces_reviewed"] == 1
     assert doc["summary"]["outcomes"] == {"no_issue_found": 1}
-    assert doc["entries"][0]["outcome_label"] == "No issue identified"
+    assert doc["entries"][0]["outcome_label"] == "未发现问题"
     assert doc["entries"][0]["recorded_by"] == "authz-tester"
 
 

@@ -67,10 +67,10 @@ func TestDragSelectionCopiesPlainText(t *testing.T) {
 
 	updated, tick := model.Update(msg)
 	model = updated.(Model)
-	if model.toast != "Copied to clipboard" {
+	if model.toast != "已复制到剪贴板" {
 		t.Fatalf("toast %q after copy", model.toast)
 	}
-	if !strings.Contains(model.View(), "Copied to clipboard") {
+	if !strings.Contains(model.View(), "已复制到剪贴板") {
 		t.Fatal("toast is not rendered")
 	}
 	if tick == nil {
@@ -167,7 +167,7 @@ func TestClickTogglesToolExpansion(t *testing.T) {
 	}}
 	model.resizeViewport()
 
-	if !strings.Contains(model.viewportContent, "click to expand") {
+	if !strings.Contains(model.viewportContent, "点击展开") {
 		t.Fatalf("long tool output should start collapsed:\n%s", model.viewportContent)
 	}
 	if len(model.eventSpans) != 1 || model.eventSpans[0].eventID != "ev-1" {
@@ -175,11 +175,11 @@ func TestClickTogglesToolExpansion(t *testing.T) {
 	}
 
 	model.toggleEventAtLine(model.eventSpans[0].start)
-	if !strings.Contains(model.viewportContent, "click to collapse") {
+	if !strings.Contains(model.viewportContent, "点击收起") {
 		t.Fatalf("click should expand the tool:\n%s", model.viewportContent)
 	}
 	model.toggleEventAtLine(model.eventSpans[0].start)
-	if !strings.Contains(model.viewportContent, "click to expand") {
+	if !strings.Contains(model.viewportContent, "点击展开") {
 		t.Fatal("second click should collapse again")
 	}
 }

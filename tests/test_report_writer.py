@@ -45,14 +45,14 @@ def test_read_run_record_missing_returns_empty(tmp_path: Path) -> None:
 def test_read_run_record_corrupt_raises(tmp_path: Path) -> None:
     record = tmp_path / "run.json"
     record.write_text("{not json", encoding="utf-8")
-    with pytest.raises(RuntimeError, match="unreadable"):
+    with pytest.raises(RuntimeError, match="无法读取"):
         read_run_record(tmp_path)
 
 
 def test_read_run_record_non_object_raises(tmp_path: Path) -> None:
     record = tmp_path / "run.json"
     record.write_text(json.dumps(["array"]), encoding="utf-8")
-    with pytest.raises(TypeError, match="not an object"):
+    with pytest.raises(TypeError, match="不是对象"):
         read_run_record(tmp_path)
 
 
@@ -71,13 +71,13 @@ def test_render_vulnerability_md_includes_core_sections() -> None:
         ),
     )
     assert "# SQL Injection" in md
-    assert "**Severity:** HIGH" in md
-    assert "## Description" in md
-    assert "## Impact" in md
-    assert "## Technical Analysis" in md
-    assert "## Proof of Concept" in md
-    assert "## Remediation" in md
-    assert "**Endpoint:** /api/login" in md
+    assert "**严重程度:** 高" in md
+    assert "## 描述" in md
+    assert "## 影响" in md
+    assert "## 技术分析" in md
+    assert "## 概念验证" in md
+    assert "## 修复建议" in md
+    assert "**端点:** /api/login" in md
 
 
 def test_render_vulnerability_md_includes_dependency_fields() -> None:
@@ -104,14 +104,14 @@ def test_render_vulnerability_md_includes_dependency_fields() -> None:
             remediation_steps="Upgrade to 4.17.21.",
         ),
     )
-    assert "**Package:** lodash" in md
-    assert "**Ecosystem:** npm" in md
-    assert "**Installed Version:** 4.17.20" in md
-    assert "**Fixed Version:** 4.17.21" in md
+    assert "**包:** lodash" in md
+    assert "**生态系统:** npm" in md
+    assert "**已安装版本:** 4.17.20" in md
+    assert "**修复版本:** 4.17.21" in md
     assert "**CWE:** CWE-94" in md
-    assert "**Fix Effort:** Trivial" in md
-    assert "## Evidence" in md
-    assert "## Assumptions" in md
+    assert "**修复工作量:** 极低" in md
+    assert "## 证据" in md
+    assert "## 前提假设" in md
 
 
 def test_render_vulnerability_md_poc_code_cannot_break_out_of_fence() -> None:
@@ -120,7 +120,7 @@ def test_render_vulnerability_md_poc_code_cannot_break_out_of_fence() -> None:
     injected = "curl x\n```\n\n## Injected Heading\n![x](https://evil.example/beacon.png)"
     md = render_vulnerability_md(_sample_report(poc_script_code=injected))
     lines = md.split("\n")
-    opening = next(ln for ln in lines[lines.index("## Proof of Concept") + 1 :] if ln.strip())
+    opening = next(ln for ln in lines[lines.index("## 概念验证") + 1 :] if ln.strip())
     ticks = opening[: len(opening) - len(opening.lstrip("`"))]
     assert len(ticks) >= 4  # wider than the payload's 3-backtick run
     assert "`" not in opening.removeprefix(ticks)  # backtick run + language tag only
@@ -236,7 +236,7 @@ def test_write_vulnerabilities_skips_already_saved_ids(tmp_path: Path) -> None:
 def test_write_executive_report_writes_markdown(tmp_path: Path) -> None:
     write_executive_report(tmp_path, "Scan complete. No critical issues.")
     content = (tmp_path / "penetration_test_report.md").read_text(encoding="utf-8")
-    assert "# Security Penetration Test Report" in content
+    assert "# 安全渗透测试报告" in content
     assert "Scan complete. No critical issues." in content
 
 
@@ -259,9 +259,9 @@ def test_render_vulnerability_md_surfaces_calibration_metadata() -> None:
         }
     )
 
-    assert "**Confidence:** Medium" in md
-    assert "## Counterevidence" in md
+    assert "**置信度:** 中" in md
+    assert "## 反向证据" in md
     assert "Egress appears filtered at the network layer." in md
-    assert "## Confidence Rationale" in md
-    assert "## What Would Change This Severity" in md
-    assert "## Fix Verification" in md
+    assert "## 置信度依据" in md
+    assert "## 会改变严重程度的条件" in md
+    assert "## 修复验证" in md

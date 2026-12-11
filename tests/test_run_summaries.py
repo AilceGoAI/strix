@@ -71,7 +71,7 @@ def test_lists_runs_newest_first_with_target_status_and_findings(tmp_path: Path)
 
     assert [run.run_name for run in runs] == ["example-com_2222", "example-com_1111"]
     newest, oldest = runs
-    assert newest.target == "https://example.com +1 more"
+    assert newest.target == "https://example.com（另有 1 个）"
     assert newest.status == "interrupted"
     assert newest.started_at == "2026-10-04T11:00:00+00:00"
     assert newest.ended_at == ""
@@ -99,7 +99,7 @@ def test_target_less_runs_describe_their_workspace_or_instruction(tmp_path: Path
 
     runs = {run.run_name: run for run in list_run_summaries(cwd=tmp_path)}
 
-    assert runs["pentest_aaaa"].target == "/home/me/app (workspace)"
+    assert runs["pentest_aaaa"].target == "/home/me/app（工作区）"
     assert runs["pentest_bbbb"].target == "audit the login"
 
 

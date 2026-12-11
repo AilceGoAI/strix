@@ -33,7 +33,7 @@ def test_cvss_calculation_does_not_fabricate_high_severity(
 
     monkeypatch.setattr("cvss.CVSS3", BrokenCVSS)
 
-    with pytest.raises(ValueError, match="Failed to calculate CVSS"):
+    with pytest.raises(ValueError, match="无法为已校验的向量计算 CVSS"):
         _calculate_cvss(
             {
                 "attack_vector": "N",

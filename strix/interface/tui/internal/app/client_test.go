@@ -95,8 +95,8 @@ func TestHandshakeRejectsMismatchBeforeReady(t *testing.T) {
 	}()
 
 	err := client.Handshake()
-	if err == nil || !strings.Contains(err.Error(), "protocol mismatch") {
-		t.Fatalf("handshake error = %v, want protocol mismatch", err)
+	if err == nil || !strings.Contains(err.Error(), "协议不匹配") {
+		t.Fatalf("handshake error = %v, want 协议不匹配", err)
 	}
 }
 
@@ -112,7 +112,7 @@ func TestReadRejectsOversizedCollectionLengthBeforePayload(t *testing.T) {
 	}()
 
 	_, err := client.Read()
-	if err == nil || !strings.Contains(err.Error(), "invalid TUI IPC message size") {
+	if err == nil || !strings.Contains(err.Error(), "无效的 TUI IPC 消息大小") {
 		t.Fatalf("read error = %v", err)
 	}
 	if err := <-written; err != nil {
@@ -146,7 +146,7 @@ func TestClientRejectsOversizedCommandBeforeWrite(t *testing.T) {
 	connection := &recordingConn{}
 	client := newClient(connection)
 	_, err := client.Send("setup.set_instruction", map[string]string{"instruction": strings.Repeat("x", maxCommandBytes)})
-	if err == nil || !strings.Contains(err.Error(), "exceeds") {
+	if err == nil || !strings.Contains(err.Error(), "超过") {
 		t.Fatalf("oversized send error = %v", err)
 	}
 	if connection.Len() != 0 || len(client.pending) != 0 {
@@ -267,7 +267,7 @@ func TestConnectFromEnvironmentRequiresCompleteTransport(t *testing.T) {
 	t.Setenv("STRIX_TUI_TOKEN", "")
 
 	_, err := ConnectFromEnvironment()
-	if err == nil || !strings.Contains(err.Error(), "STRIX_TUI_ADDR and STRIX_TUI_TOKEN") {
+	if err == nil || !strings.Contains(err.Error(), "STRIX_TUI_ADDR 与 STRIX_TUI_TOKEN") {
 		t.Fatalf("error = %v, want missing transport error", err)
 	}
 }
@@ -278,7 +278,7 @@ func TestConnectFromEnvironmentPrefersInheritedDescriptor(t *testing.T) {
 	t.Setenv("STRIX_TUI_TOKEN", "token")
 
 	_, err := ConnectFromEnvironment()
-	if err == nil || !strings.Contains(err.Error(), "invalid STRIX_TUI_FD") {
+	if err == nil || !strings.Contains(err.Error(), "无效的 STRIX_TUI_FD") {
 		t.Fatalf("error = %v, want inherited descriptor parse error", err)
 	}
 }

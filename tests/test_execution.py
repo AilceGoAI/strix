@@ -213,7 +213,7 @@ async def test_finish_scan_gate_ignores_sub_agent_caller() -> None:
     result = await _call_finish_scan(coordinator, "child", "root")
     assert "active_agents" not in result
     assert result["success"] is False
-    assert "root" in result["error"]
+    assert "根（主）智能体" in result["error"]
 
 
 @pytest.mark.asyncio

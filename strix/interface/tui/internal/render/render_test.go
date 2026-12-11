@@ -30,7 +30,7 @@ func requireContains(t *testing.T, output string, wants ...string) {
 
 func TestChatUserMessage(t *testing.T) {
 	out := Chat(map[string]any{"role": "user", "content": "hello\nworld"})
-	requireContains(t, out, "You:", "hello", "world")
+	requireContains(t, out, "你：", "hello", "world")
 }
 
 func TestChatAssistantMarkdown(t *testing.T) {
@@ -72,7 +72,7 @@ func TestToolDispatchCoversKnownTools(t *testing.T) {
 		{
 			"write_stdin",
 			tool("write_stdin", map[string]any{"chars": "y", "session_id": 3}, nil, "completed"),
-			[]string{"y", "session #3"},
+			[]string{"y", "会话 #3"},
 		},
 		{
 			"apply_patch",
@@ -93,7 +93,7 @@ func TestToolDispatchCoversKnownTools(t *testing.T) {
 				map[string]any{"title": "SQL injection in login", "target": "https://x.test"},
 				map[string]any{"severity": "critical", "cvss_score": 9.8},
 				"completed"),
-			[]string{"Vulnerability Report", "SQL injection in login", "CRITICAL", "9.8"},
+			[]string{"漏洞报告", "SQL injection in login", "CRITICAL", "9.8"},
 		},
 		{
 			"create_dependency_report",
@@ -113,12 +113,12 @@ func TestToolDispatchCoversKnownTools(t *testing.T) {
 					map[string]any{"id": "VULN-2", "title": "Weak header", "severity": "low", "agent_name": "recon"},
 				},
 			}, "completed"),
-			[]string{"reports", "(2)", "CRITICAL", "VULN-1", "SQLi", "(you)", "LOW", "VULN-2", "(recon)"},
+			[]string{"报告", "(2)", "CRITICAL", "VULN-1", "SQLi", "(你)", "LOW", "VULN-2", "(recon)"},
 		},
 		{
 			"list_reports empty",
 			tool("list_reports", nil, map[string]any{"success": true, "total_count": 0}, "completed"),
-			[]string{"reports", "(0)", "No reports filed yet"},
+			[]string{"报告", "(0)", "尚未提交报告"},
 		},
 		{
 			"get_report",
@@ -128,37 +128,37 @@ func TestToolDispatchCoversKnownTools(t *testing.T) {
 					"id": "VULN-1", "title": "SQLi", "severity": "high", "target": "https://x.test",
 				},
 			}, "completed"),
-			[]string{"report read", "HIGH", "VULN-1", "SQLi", "https://x.test"},
+			[]string{"已读取报告", "HIGH", "VULN-1", "SQLi", "https://x.test"},
 		},
 		{
 			"get_report error",
 			tool("get_report", nil, map[string]any{"success": false, "error": "not found"}, "failed"),
-			[]string{"report read", "not found"},
+			[]string{"已读取报告", "not found"},
 		},
 		{
 			"wait_for_user",
 			tool("wait_for_user", map[string]any{}, nil, "completed"),
-			[]string{"waiting for your reply"},
+			[]string{"等待你的回复"},
 		},
 		{
 			"respond_to_user (recorded runs)",
 			tool("respond_to_user", map[string]any{"message": "Here is the answer"}, nil, "completed"),
-			[]string{"Here is the answer", "waiting for your reply"},
+			[]string{"Here is the answer", "等待你的回复"},
 		},
 		{
 			"finish_scan",
 			tool("finish_scan", map[string]any{"executive_summary": "All done"}, nil, "completed"),
-			[]string{"Penetration test completed", "All done"},
+			[]string{"渗透测试已完成", "All done"},
 		},
 		{
 			"think",
 			tool("think", map[string]any{"thought": "checking auth flow"}, nil, "running"),
-			[]string{"Thinking", "checking auth flow"},
+			[]string{"思考", "checking auth flow"},
 		},
 		{
 			"web_search",
 			tool("web_search", map[string]any{"query": "CVE-2024-1234"}, nil, "running"),
-			[]string{"Searching the web", "CVE-2024-1234"},
+			[]string{"正在搜索网络", "CVE-2024-1234"},
 		},
 		{
 			"load_skill",
@@ -183,22 +183,22 @@ func TestToolDispatchCoversKnownTools(t *testing.T) {
 		{
 			"create_agent",
 			tool("create_agent", map[string]any{"name": "ReconAgent", "task": "map the site"}, nil, "running"),
-			[]string{"spawning", "ReconAgent", "map the site"},
+			[]string{"正在派生", "ReconAgent", "map the site"},
 		},
 		{
 			"wait_for_agents",
 			tool("wait_for_agents", map[string]any{"reason": "results needed"}, nil, "running"),
-			[]string{"waiting", "results needed"},
+			[]string{"等待中", "results needed"},
 		},
 		{
 			"stop_agent",
 			tool("stop_agent", map[string]any{"target_agent_id": "agent-2"}, nil, "completed"),
-			[]string{"stopping", "agent-2"},
+			[]string{"正在停止", "agent-2"},
 		},
 		{
 			"view_agent_graph",
 			tool("view_agent_graph", nil, nil, "completed"),
-			[]string{"viewing agents graph"},
+			[]string{"查看智能体关系图"},
 		},
 		{
 			"list_requests",
@@ -267,7 +267,7 @@ func TestMcpDescribeInspectsConnection(t *testing.T) {
 	data["mcp_connection"] = "local_fs"
 
 	out := ansi.Strip(Tool(data))
-	requireContains(t, out, mcpIcon, "Inspecting MCP server", "local_fs", "Done")
+	requireContains(t, out, mcpIcon, "正在检查 MCP 服务器", "local_fs", "Done")
 	if strings.Contains(out, "describe_mcp") {
 		t.Fatalf("describe_mcp must read as inspecting the connection, not name the dispatch tool:\n%s", out)
 	}
@@ -285,8 +285,8 @@ func TestMcpListMarksDeadConnectionsOffline(t *testing.T) {
 	data := tool("list_mcps", nil, result, "completed")
 
 	out := ansi.Strip(Tool(data))
-	requireContains(t, out, "Listing MCP servers", "supabase", "vercel", "offline")
-	if strings.Count(out, "offline") != 1 {
+	requireContains(t, out, "正在列出 MCP 服务器", "supabase", "vercel", "离线")
+	if strings.Count(out, "离线") != 1 {
 		t.Fatalf("only the dead connection should read offline:\n%s", out)
 	}
 }
@@ -303,13 +303,13 @@ func TestCollapseToolShellPreviewAndExpand(t *testing.T) {
 		t.Fatal("long shell output should be expandable")
 	}
 	got := strings.Split(ansi.Strip(collapsed), "\n")
-	if len(got) != 11 || !strings.Contains(got[10], "+6 lines — click to expand") {
+	if len(got) != 11 || !strings.Contains(got[10], "另有 6 行 — 点击展开") {
 		t.Fatalf("collapsed shell preview wrong: %q", got)
 	}
 
 	expanded, expandable := CollapseTool(full, "exec_command", true)
 	if !expandable || !strings.Contains(ansi.Strip(expanded), full) ||
-		!strings.Contains(ansi.Strip(expanded), "click to collapse") {
+		!strings.Contains(ansi.Strip(expanded), "点击收起") {
 		t.Fatalf("expanded render wrong: %q", expanded)
 	}
 }

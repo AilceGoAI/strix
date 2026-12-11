@@ -211,8 +211,8 @@ async def test_create_report_requires_evidence_and_assumptions(
     )
     assert result["success"] is False
     joined = " ".join(result["errors"])
-    assert "Evidence" in joined
-    assert "Assumptions" in joined
+    assert "evidence 不能为空" in joined
+    assert "assumptions 不能为空" in joined
     assert not report_state.vulnerability_reports
 
 
@@ -275,7 +275,7 @@ async def _create_with(report_state: ReportState, **overrides: object) -> dict[s
 async def test_create_report_requires_counterevidence(report_state: ReportState) -> None:
     result = await _create_with(report_state, counterevidence="   ")
     assert result["success"] is False
-    assert any("Counterevidence" in e for e in result["errors"])
+    assert any("counterevidence 不能为空" in e for e in result["errors"])
     assert not report_state.vulnerability_reports
 
 
@@ -347,8 +347,8 @@ async def test_dependency_report_sets_class_and_metadata(report_state: ReportSta
     assert report["cve"] == "CVE-2021-23337"
     assert report["severity"] == "high"
     assert report["evidence"].startswith(
-        "**Advisory evidence:** `CVE-2021-23337` applies to `lodash` "
-        "at installed version `4.17.20`. The advisory is fixed in `4.17.21`."
+        "**公告证据:** `CVE-2021-23337` 适用于已安装版本 `4.17.20` 的 `lodash`。"
+        " 该公告在 `4.17.21` 中已修复。"
     )
     assert report["dependency_metadata"] == {
         "package_name": "lodash",
@@ -399,11 +399,11 @@ async def test_dependency_report_records_transitive_chain(report_state: ReportSt
         == "express@4.18.1 > body-parser@1.20.0 > qs@6.10.2"
     )
     assert (
-        "**Transitive dependency:** introduced by the direct dependency `express@4.18.1`."
+        "**传递依赖:** 由直接依赖 `express@4.18.1` 引入。"
         in report["evidence"]
     )
     assert (
-        "**Dependency chain:** `express@4.18.1 > body-parser@1.20.0 > qs@6.10.2`"
+        "**依赖链:** `express@4.18.1 > body-parser@1.20.0 > qs@6.10.2`"
         in report["evidence"]
     )
 
@@ -563,7 +563,7 @@ async def test_dependency_report_rejects_unusable_locations(
         contextual_cvss_reasoning=_DEP_REASONING,
     )
     assert result["success"] is False
-    assert any("dropped as unusable" in e for e in result["errors"])
+    assert any("因不可用而被丢弃" in e for e in result["errors"])
     assert not report_state.vulnerability_reports
 
 
@@ -662,7 +662,7 @@ async def test_dependency_report_records_reachability(report_state: ReportState)
         report["dependency_metadata"]["reachability_evidence"]
         == "src/render.ts:14 calls `_.template()`."
     )
-    assert "**Usage analysis:**" in report["evidence"]
+    assert "**使用情况分析:**" in report["evidence"]
     # The level must never influence the rating — that comes from the contextual
     # breakdown, or from advisory_cvss when no breakdown applies.
     assert report["severity"] == "high"
@@ -692,7 +692,7 @@ async def test_dependency_report_rejects_reachability_without_evidence(
     )
 
     assert result["success"] is False
-    assert any("reachability_evidence is required" in e for e in result["errors"])
+    assert any("reachability_evidence 为必填项" in e for e in result["errors"])
     assert not report_state.vulnerability_reports
 
 
@@ -721,7 +721,7 @@ async def test_dependency_report_rejects_unknown_reachability_level(
     )
 
     assert result["success"] is False
-    assert any("Invalid reachability" in e for e in result["errors"])
+    assert any("无效的 reachability" in e for e in result["errors"])
     assert not report_state.vulnerability_reports
 
 
@@ -749,7 +749,7 @@ async def test_dependency_report_requires_a_reachability_verdict(report_state: R
     )
 
     assert result["success"] is False, result
-    assert any("reachability is required" in e for e in result["errors"])
+    assert any("reachability 为必填项" in e for e in result["errors"])
     assert not report_state.vulnerability_reports
 
 
@@ -774,7 +774,7 @@ async def test_dependency_report_requires_advisory_cvss(report_state: ReportStat
     )
 
     assert result["success"] is False
-    assert any("advisory_cvss is required" in e for e in result["errors"])
+    assert any("advisory_cvss 为必填项" in e for e in result["errors"])
     assert not report_state.vulnerability_reports
 
 
@@ -926,7 +926,7 @@ async def test_dependency_report_requires_manifest_path(report_state: ReportStat
     )
 
     assert result["success"] is False
-    assert any("manifest_path is required" in error for error in result["errors"])
+    assert any("manifest_path 为必填项" in error for error in result["errors"])
     assert not report_state.vulnerability_reports
 
 
@@ -1424,7 +1424,7 @@ async def test_dependency_report_requires_contextual_breakdown(
         reachability_evidence=_DEP_EVIDENCE,
     )
     assert result["success"] is False
-    assert any("contextual_cvss_breakdown is required" in error for error in result["errors"])
+    assert any("contextual_cvss_breakdown 为必填项" in error for error in result["errors"])
     assert report_state.vulnerability_reports == []
 
 
@@ -1483,7 +1483,7 @@ async def test_dependency_report_rejects_contextual_breakdown_without_reasoning(
         contextual_cvss_reasoning="   ",
     )
     assert result["success"] is False
-    assert any("contextual_cvss_reasoning is required" in error for error in result["errors"])
+    assert any("contextual_cvss_reasoning 为必填项" in error for error in result["errors"])
     assert report_state.vulnerability_reports == []
 
 
@@ -1607,7 +1607,7 @@ async def test_create_rejects_invalid_http_exchange_ids(report_state: ReportStat
     )
 
     assert result["success"] is False
-    assert any("visible ASCII" in error for error in result["errors"])
+    assert any("可见 ASCII" in error for error in result["errors"])
     assert report_state.vulnerability_reports == []
 
 
@@ -1635,7 +1635,7 @@ async def test_http_exchange_ids_must_exist_in_current_proxy_project(
     )
 
     assert request_ids is None
-    assert errors == ["http_exchange_ids do not exist in the current proxy project: 1088"]
+    assert errors == ["http_exchange_ids 在当前代理项目中不存在：1088"]
     assert warning is None
 
 
@@ -1658,7 +1658,7 @@ async def test_http_exchange_ids_are_kept_when_proxy_cannot_be_queried(
     assert request_ids == ["1042", "1088"]
     assert errors == []
     assert warning is not None
-    assert "without verification" in warning
+    assert "未经校验即被保存" in warning
 
 
 async def test_create_reports_persistence_failure_as_tool_error(
@@ -1673,7 +1673,7 @@ async def test_create_reports_persistence_failure_as_tool_error(
 
     assert result["success"] is False
     assert "persistence failed" in result["error"]
-    assert "file it again" in result["error"]
+    assert "请重新提交" in result["error"]
     assert report_state.vulnerability_reports == []
 
 
@@ -1711,7 +1711,7 @@ async def test_evidence_only_update_keeps_ids_when_proxy_cannot_be_queried(
     result = json.loads(raw)
 
     assert result["success"] is True
-    assert "without verification" in result["warning"]
+    assert "未经校验即被保存" in result["warning"]
     assert result["report_id"] == "vuln-0009"
     assert report_state.vulnerability_reports[0]["http_exchange_ids"] == ["204"]
     assert report_state.vulnerability_reports[0] != original
@@ -1779,7 +1779,7 @@ def test_update_drops_reasoning_left_behind_by_the_field_it_describes(
     assert run_dir is not None
     markdown = (run_dir / "vulnerabilities" / "vuln-0009.md").read_text(encoding="utf-8")
     assert "version banner is the only signal" not in markdown
-    assert "Dropped as superseded: confidence_rationale, cvss_breakdown" in markdown
+    assert "因被取代而丢弃：confidence_rationale, cvss_breakdown" in markdown
 
 
 def test_agent_revises_its_own_report_without_a_duplicate_verdict(
@@ -1826,10 +1826,10 @@ def test_agent_revises_its_own_report_without_a_duplicate_verdict(
 @pytest.mark.parametrize(
     ("report_id", "update_reason", "fields", "expected"),
     [
-        ("  ", "reason", {"impact": "x"}, "report_id cannot be empty"),
-        ("vuln-0009", "   ", {"impact": "x"}, "update_reason cannot be empty"),
-        ("vuln-0009", "reason", {}, "No fields to update"),
-        ("vuln-0404", "reason", {"impact": "x"}, "not found"),
+        ("  ", "reason", {"impact": "x"}, "report_id 不能为空"),
+        ("vuln-0009", "   ", {"impact": "x"}, "update_reason 不能为空"),
+        ("vuln-0009", "reason", {}, "没有需要更新的字段"),
+        ("vuln-0404", "reason", {"impact": "x"}, "未找到 id 为"),
     ],
 )
 def test_update_rejects_a_call_it_cannot_act_on(
@@ -1907,7 +1907,7 @@ def test_update_says_so_when_the_report_already_carries_it(
     )
 
     assert result["success"] is False
-    assert "already says this" in result["error"]
+    assert "已包含这些内容" in result["error"]
     assert result["report_id"] == "vuln-0009"
 
 
@@ -2065,7 +2065,7 @@ def test_update_wants_a_rating_before_reasoning_about_one(
     )
 
     assert result["success"] is False
-    assert any("cvss_breakdown is required" in error for error in result["errors"])
+    assert any("cvss_breakdown 为必填项" in error for error in result["errors"])
     assert "contextual_cvss_reasoning" not in dependency_report["dependency_metadata"]
 
 
@@ -2264,7 +2264,7 @@ def test_delete_reports_persistence_failure_and_keeps_the_report(
 
     assert result["success"] is False
     assert "persistence failed" in result["error"]
-    assert "still on file" in result["error"]
+    assert "报告仍在档案中" in result["error"]
     _assert_report_still_filed(report_state, run_dir, original)
 
 
@@ -2292,7 +2292,7 @@ def test_delete_reports_an_artifact_write_failure_and_keeps_the_report(
 
     assert result["success"] is False
     assert "No space left on device" in result["error"]
-    assert "still on file" in result["error"]
+    assert "报告仍在档案中" in result["error"]
     assert calls == []
     assert attempts == 2, "the run record is written back after the failed rewrite"
     _assert_report_still_filed(report_state, run_dir, original)
@@ -2330,7 +2330,7 @@ def test_delete_reports_when_the_rollback_itself_cannot_be_written(
     result = _do_delete(report_id="vuln-0009", delete_reason="Disproved.", agent_id="aaaa1111")
     assert result["success"] is False
     assert "No space left on device" in result["error"]
-    assert "may be stale" in result["error"]
+    assert "可能都是过期的" in result["error"]
 
     disk_full = False
     report_state.save_run_data()
@@ -2363,9 +2363,9 @@ def test_delete_can_be_retried_after_persistence_recovers(report_state: ReportSt
 @pytest.mark.parametrize(
     ("report_id", "delete_reason", "expected"),
     [
-        ("  ", "reason", "report_id cannot be empty"),
-        ("vuln-0009", "   ", "delete_reason cannot be empty"),
-        ("vuln-0404", "reason", "not found"),
+        ("  ", "reason", "report_id 不能为空"),
+        ("vuln-0009", "   ", "delete_reason 不能为空"),
+        ("vuln-0404", "reason", "未找到 id 为"),
     ],
 )
 def test_delete_rejects_a_call_it_cannot_act_on(

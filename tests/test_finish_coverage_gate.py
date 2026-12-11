@@ -45,7 +45,7 @@ def test_unrecorded_risk_class_is_reported_back_to_the_root_agent() -> None:
     assert summary["coverage_recorded"] == 1
     assert len(summary["coverage_gaps"]) == 1
     assert "xss" in summary["coverage_gaps"][0]
-    assert "unexamined" in summary["coverage_gap_warning"]
+    assert "未检查状态" in summary["coverage_gap_warning"]
 
 
 def test_fully_accounted_coverage_raises_no_gap_warning() -> None:
@@ -62,4 +62,4 @@ def test_an_empty_ledger_still_warns_first() -> None:
     summary = _coverage_summary(_GRAPH)
 
     assert summary["coverage_recorded"] == 0
-    assert "No coverage was recorded" in summary["coverage_warning"]
+    assert "本次扫描未记录任何覆盖情况" in summary["coverage_warning"]
