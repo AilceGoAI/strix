@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from strix.interface.utils import infer_target_type
+
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -244,4 +246,11 @@ def test_resume_non_object_run_json_exits(
     assert exc_info.value.code == 2
     captured = capsys.readouterr()
     assert "run.json unreadable" in captured.err
-    assert "not an object" in captured.err
+    assert "不是对象" in captured.err
+
+
+def test_target_with_ime_fullwidth_punctuation_is_normalized() -> None:
+    """A wide colon from a Chinese IME must not fail target classification."""
+    target_type, details = infer_target_type("http：//127.0.0.1：3000")
+    assert target_type == "web_application"
+    assert details["target_url"] == "http://127.0.0.1:3000"
